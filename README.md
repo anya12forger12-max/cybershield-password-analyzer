@@ -24,17 +24,21 @@ pip install .
 ## Usage
 
 ```bash
-# Analyze a password supplied as an argument
-cybershield "Correct Horse Battery Staple"
-cybershield-password-analyzer "Correct Horse Battery Staple"
+# Interactive: password is requested with a hidden prompt (no echo)
+cybershield
 
-# Read from stdin (no echo on a terminal)
-echo "MyP@ssw0rd" | cybershield -s
+# Scripts: read the password from stdin, never from argv. Command-line
+# arguments are visible to every local process via /proc/<pid>/cmdline and are
+# recorded in shell history and CI logs.
+printf '%s\n' 'Correct Horse Battery Staple' | cybershield -s
 
 # Gate scripts on minimum strength
-cybershield "MyP@ssw0rd" --require-score 80
+printf '%s\n' "$PASSWORD" | cybershield -s --require-score 80
 echo $?   # 1 when the score is below the requirement
 ```
+
+Passwords are deliberately **not** accepted as positional arguments. For an
+interactive shell variable, use `read -rs PASSWORD` so the input is not echoed.
 
 ## Score model
 
