@@ -19,6 +19,7 @@ def password_from_stdin(monkeypatch):
     process can read it via /proc/<pid>/cmdline and where it lands in shell
     history. Tests must use the same safe path as real users.
     """
+
     def feed(value: str) -> None:
         monkeypatch.setattr(sys, "stdin", io.StringIO(f"{value}\n"))
 
