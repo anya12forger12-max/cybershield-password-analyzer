@@ -11,19 +11,17 @@ from cybershield.analyzer import check_password
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cybershield",
-        description="Check password strength and print improvement suggestions.",
-    )
-    parser.add_argument(
-        "password",
-        nargs="?",
-        default=None,
-        help="password to analyze (omit to read from stdin)",
+        description=(
+            "Check password strength and print improvement suggestions. "
+            "Passwords are read from a hidden prompt or stdin, never from "
+            "argv (which is world-readable via /proc and shell history)."
+        ),
     )
     parser.add_argument(
         "-s",
         "--stdin",
         action="store_true",
-        help="read the password from stdin even when a terminal is present",
+        help="read the password from stdin instead of the hidden prompt",
     )
     parser.add_argument(
         "--require-score",
@@ -36,10 +34,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _read_password(args: argparse.Namespace) -> str:
-    if not args.stdin and args.password is not None:
-        password_arg: str = args.password
-        return password_arg
-    if sys.stdin.isatty():
+    if not args.stdin and sys.stdin.isatty():
         password: str = getpass.getpass("Password: ")
         return password
     raw = sys.stdin.read()
@@ -51,8 +46,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
 
-    if args.stdin and args.password is not None:
-        parser.error("cannot combine a positional password with --stdin")
     if args.require_score is not None and not 0 <= args.require_score <= 100:
         parser.error("--require-score must be between 0 and 100")
 

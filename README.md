@@ -27,22 +27,22 @@ That installs the `cybershield` entry point. `python -m cybershield` works too. 
 ## Usage
 
 ```bash
-# Score a value passed as an argument
-cybershield 'example passphrase'
-
-# Equivalent module entry point
-python -m cybershield 'example passphrase'
-
 # Prompt with hidden input on a terminal
 cybershield
 
-# Read a single value from stdin (e.g. from another command)
+# Scripts: read the password from stdin, never from argv. Command-line
+# arguments are visible to every local process via /proc/<pid>/cmdline and are
+# recorded in shell history and CI logs.
 printf '%s\n' 'example passphrase' | cybershield --stdin
 
 # Fail a script when the score is below 80
 cybershield --require-score 80 --stdin < candidate.txt
 echo $?   # 0 when the score is >= 80, 1 when it is lower
 ```
+
+Passwords are deliberately **not** accepted as positional arguments. `-s` is an
+alias for `--stdin`; for an interactive shell variable use `read -rs PASSWORD`
+so the input is not echoed.
 
 Example output for a long, lowercase-only phrase:
 
